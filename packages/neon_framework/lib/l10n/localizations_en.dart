@@ -405,6 +405,9 @@ class NeonLocalizationsEn extends NeonLocalizations {
   String get sourceCode => 'Source code';
 
   @override
+  String get documentation => 'Documentation';
+
+  @override
   String get issueTracker => 'Report a bug or request a feature';
 
   @override

@@ -775,6 +775,12 @@ abstract class NeonLocalizations {
   /// **'Source code'**
   String get sourceCode;
 
+  /// No description provided for @documentation.
+  ///
+  /// In en, this message translates to:
+  /// **'Documentation'**
+  String get documentation;
+
   /// No description provided for @issueTracker.
   ///
   /// In en, this message translates to:

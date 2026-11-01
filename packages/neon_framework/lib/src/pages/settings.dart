@@ -191,6 +191,18 @@ class SettingsPage extends StatelessWidget {
           title: Text(NeonLocalizations.of(context).optionsCategoryOther),
           key: ValueKey(SettingsCategories.other.name),
           tiles: [
+            if (branding.docsURL != null)
+              CustomSettingsTile(
+                leading: Icon(
+                  Icons.info_outline,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                // Keep the documentation link distinguishable from the source code link below.
+                title: Text(NeonLocalizations.of(context).documentation),
+                onTap: () async {
+                  await launchUrl(NeonProvider.of<Account>(context), branding.docsURL!);
+                },
+              ),
             if (branding.sourceCodeURL != null)
               CustomSettingsTile(
                 leading: Icon(

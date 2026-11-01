@@ -17,6 +17,7 @@ const branding = Branding(
     ),
   ),
   sourceCodeURL: 'https://github.com/nextcloud/neon',
+  docsURL: 'https://github.com/nextcloud/neon',
   issueTrackerURL: 'https://github.com/nextcloud/neon/issues',
   legalese: 'Copyright © 2024, provokateurin\nUnder GPLv3 license',
 );

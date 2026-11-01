@@ -241,6 +241,7 @@
   "accountOptionsAutomatic": "Automatic",
   "licenses": "Licenses",
   "sourceCode": "Source code",
+  "documentation": "Documentation",
   "issueTracker": "Report a bug or request a feature",
   "relativeTimeNow": "now",
   "relativeTimePast": "{time} ago",

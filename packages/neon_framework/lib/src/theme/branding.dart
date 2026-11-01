@@ -14,6 +14,7 @@ class Branding {
     required this.logo,
     this.sourceCodeURL,
     this.issueTrackerURL,
+    this.docsURL,
     this.legalese,
     this.showLoginWithNextcloud = true,
     this.nameInsteadOfSearchBar = false,
@@ -33,6 +34,9 @@ class Branding {
 
   /// The URL where users can report bugs and request features
   final String? issueTrackerURL;
+
+  /// The URL where the documentation can be found
+  final String? docsURL;
 
   /// A string to show in small print.
   ///
