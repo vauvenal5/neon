@@ -49,7 +49,10 @@ dependencies:
   meta: ^1.0.0
   neon_http_client:
     path: packages/neon_http_client
-  nextcloud: ^9.0.0
+  nextcloud:
+    git:
+      url: https://github.com/vauvenal5/nextcloud.dart.git
+      ref: 61a37356511267a73312e12f909efc82969f15a9
   notifications_push_repository:
     path: packages/notifications_push_repository
   package_info_plus: ^8.0.0

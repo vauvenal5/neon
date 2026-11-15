@@ -25,7 +25,10 @@ dependencies:
   meta: ^1.0.0
   neon_framework:
     path: ../..
-  nextcloud: ^9.0.0
+  nextcloud:
+    git:
+      url: https://github.com/vauvenal5/nextcloud.dart.git
+      ref: 61a37356511267a73312e12f909efc82969f15a9
   open_filex: ^4.7.0
   path: ^1.0.0
   # Directory selection carries page-local account providers across dialog routes.
