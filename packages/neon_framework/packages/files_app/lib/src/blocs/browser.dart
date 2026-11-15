@@ -97,6 +97,7 @@ class _FilesBrowserBloc extends InteractiveBloc implements FilesBrowserBloc {
           ncMetadataBlurhash: true,
           ocSize: true,
           ocFavorite: true,
+          ncMetadataPhotosSize: true,
         ),
         depth: recursive ? webdav.WebDavDepth.infinity : webdav.WebDavDepth.one,
       ),

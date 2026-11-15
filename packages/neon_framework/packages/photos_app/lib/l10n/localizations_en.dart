@@ -21,6 +21,21 @@ class PhotosLocalizationsEn extends PhotosLocalizations {
   String get optionsCacheImages => 'Cache Images';
 
   @override
+  String get previews => 'Previews';
+
+  @override
+  String get optionsPreviewMode => 'Preview Shape';
+
+  @override
+  String get optionsSquaredPreviews => 'Square';
+
+  @override
+  String get optionsNormalizedPreviews => 'Consistent photo shapes';
+
+  @override
+  String get optionsTrueAspectRatioPreviews => 'Natural photo shape';
+
+  @override
   String get optionsMainRecursionMode => 'Media Folder Scanning';
 
   @override
@@ -39,6 +54,5 @@ class PhotosLocalizationsEn extends PhotosLocalizations {
   String get recursionDialogTitle => 'Show photos from subfolders?';
 
   @override
-  String get recursionDialogContent =>
-      'All subfolders will be scanned and discovered photos will also be shown.';
+  String get recursionDialogContent => 'All subfolders will be scanned and discovered photos will also be shown.';
 }

@@ -41,6 +41,7 @@ class NeonImage extends StatelessWidget {
     this.svgColorFilter,
     this.errorBuilder,
     this.blurHash,
+    this.blurHashSize,
     super.key,
   });
 
@@ -87,6 +88,11 @@ class NeonImage extends StatelessWidget {
   /// See: https://blurha.sh
   /// {@endtemplate}
   final String? blurHash;
+
+  /// {@template NeonImage.blurHashSize}
+  /// Dimensions used for the blur hash, independent of the painted image dimensions.
+  /// {@endtemplate}
+  final Size? blurHashSize;
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +142,8 @@ class NeonImage extends StatelessWidget {
   /// Replacing the blurhash with the actual image leads to UI flickering when scrolling very fast.
   /// To mitigate this, we keep the blurhash underneath the actual image.
   Widget _buildImageWithBlur(BuildContext context, {required Widget child, bool isLoading = true}) => Stack(
+        // Center the image when its blur hash uses independent dimensions.
+        alignment: Alignment.center,
         fit: StackFit.passthrough,
         children: [
           _buildBlur(context, isLoading: isLoading),
@@ -150,7 +158,7 @@ class NeonImage extends StatelessWidget {
 
     final blurTask = NeonProvider.of<BlurBloc>(context).getBlurHash(
       blurHash!,
-      size ?? const Size.square(32),
+      blurHashSize ?? size ?? const Size.square(32),
     );
 
     // [ValueListenableBuilder] is better then [FutureBuilder] here,
@@ -208,6 +216,7 @@ class NeonApiImage extends StatefulWidget {
     this.svgColorFilter,
     this.errorBuilder,
     this.blurHash,
+    this.blurHashSize,
     super.key,
   });
 
@@ -243,6 +252,9 @@ class NeonApiImage extends StatefulWidget {
 
   /// {@macro NeonImage.blurHash}
   final String? blurHash;
+
+  /// {@macro NeonImage.blurHashSize}
+  final Size? blurHashSize;
 
   @override
   State<NeonApiImage> createState() => _NeonApiImageState();
@@ -297,6 +309,7 @@ class _NeonApiImageState extends State<NeonApiImage> {
       svgColorFilter: widget.svgColorFilter,
       errorBuilder: widget.errorBuilder,
       blurHash: widget.blurHash,
+      blurHashSize: widget.blurHashSize,
     );
   }
 }

@@ -12,10 +12,12 @@ class PhotosOptions extends AppImplementationOptions {
     super.categories = [
       generalCategory,
       recursionCategory,
+      previewsCategory,
     ];
     super.options = [
       cacheImagesOption,
       focusRecursionModeOption,
+      previewModeOption,
     ];
   }
 
@@ -26,6 +28,20 @@ class PhotosOptions extends AppImplementationOptions {
   final recursionCategory = OptionsCategory(
     // Keep the global Focus preference in its dedicated Photos settings category.
     name: (context) => PhotosLocalizations.of(context).recursion,
+  );
+
+  final previewsCategory = OptionsCategory(
+    name: (context) => PhotosLocalizations.of(context).previews,
+  );
+
+  late final previewModeOption = SelectOption<PreviewMode>(
+    storage: super.storage,
+    category: previewsCategory,
+    key: PhotosOptionKeys.previewMode,
+    label: (context) => PhotosLocalizations.of(context).optionsPreviewMode,
+    // Keep previews square by default to preserve the existing category grid.
+    defaultValue: PreviewMode.normalized,
+    values: previewModeValues,
   );
 
   late final cacheImagesOption = ToggleOption(
@@ -166,6 +182,7 @@ enum PhotosOptionKeys implements Storable {
   cacheImages._('cacheImages'),
   mainRecursionMode._('mainRecursionMode'),
   focusRecursionMode._('focusRecursionMode'),
+  previewMode._('previewMode'),
   mainRecursionValue._('mainRecursionValue');
 
   const PhotosOptionKeys._(this.value);
@@ -173,6 +190,18 @@ enum PhotosOptionKeys implements Storable {
   @override
   final String value;
 }
+
+enum PreviewMode {
+  squared,
+  normalized,
+  trueAspectRatio,
+}
+
+final previewModeValues = <PreviewMode, LabelBuilder>{
+  PreviewMode.squared: (context) => PhotosLocalizations.of(context).optionsSquaredPreviews,
+  PreviewMode.normalized: (context) => PhotosLocalizations.of(context).optionsNormalizedPreviews,
+  PreviewMode.trueAspectRatio: (context) => PhotosLocalizations.of(context).optionsTrueAspectRatioPreviews,
+};
 
 enum RecursionMode {
   enabled,

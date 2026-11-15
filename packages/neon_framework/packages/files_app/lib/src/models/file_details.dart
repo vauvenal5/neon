@@ -13,6 +13,7 @@ class FileDetails {
     required this.lastModified,
     required this.isFavorite,
     required this.blurHash,
+    required this.photosSize,
   });
 
   FileDetails.fromWebDav({
@@ -23,7 +24,8 @@ class FileDetails {
         mimeType = file.mimeType,
         lastModified = file.lastModified,
         isFavorite = file.favorite,
-        blurHash = file.blurHash;
+        blurHash = file.blurHash,
+        photosSize = file.props.ncMetadataPhotosSize;
 
   FileDetails.fromUploadTask({
     required FilesUploadTask task,
@@ -33,7 +35,8 @@ class FileDetails {
         etag = null,
         mimeType = null,
         isFavorite = null,
-        blurHash = null;
+        blurHash = null,
+        photosSize = null;
 
   String get name => uri.name;
 
@@ -52,4 +55,7 @@ class FileDetails {
   final bool? isFavorite;
 
   final String? blurHash;
+
+  /// Nextcloud photo dimensions, used to choose a normalized preview shape.
+  final webdav.WebDavNcMetadataPhotosSize? photosSize;
 }

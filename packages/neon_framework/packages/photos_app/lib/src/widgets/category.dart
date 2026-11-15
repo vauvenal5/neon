@@ -9,6 +9,7 @@ import 'package:neon_framework/utils.dart';
 import 'package:neon_framework/widgets.dart';
 import 'package:nextcloud/webdav.dart' as webdav;
 import 'package:photos_app/src/models/timeline.dart';
+import 'package:photos_app/src/options.dart';
 
 class CategoryView extends StatefulWidget {
   CategoryView({
@@ -34,6 +35,7 @@ class _CategoryViewState extends State<CategoryView> {
   late final StickyHeaderController controller;
   late final NeonAppBarController appBarController;
   late final NeonMultiSelectController<FileDetails> selection;
+  late final PhotosOptions photosOptions;
 
   int axis = 1;
   double width = 1;
@@ -43,6 +45,7 @@ class _CategoryViewState extends State<CategoryView> {
     appBarController = NeonProvider.of<NeonAppBarController>(context);
     filesBloc = NeonProvider.of<FilesBloc>(context);
     options = NeonProvider.of<FilesOptions>(context);
+    photosOptions = NeonProvider.of<PhotosOptions>(context);
     blurBloc = NeonProvider.of<BlurBloc>(context);
     selection = NeonMultiSelectController<FileDetails>(
       keyOf: (details) => details.etag ?? details.uri.toString(),
@@ -107,24 +110,28 @@ class _CategoryViewState extends State<CategoryView> {
 
   @override
   Widget build(BuildContext context) {
-    return ResultBuilder.behaviorSubject(
-      subject: bloc.files,
-      builder: (context, filesSnapshot) {
-        // Both the grid and gallery use the same filtered, sorted timeline.
-        final timeline = PhotoTimeline.fromFiles(filesSnapshot.data ?? []);
+    // Keep every category instance, including Focus, synchronized with the preview preference.
+    return ValueListenableBuilder(
+      valueListenable: photosOptions.previewModeOption,
+      builder: (context, previewMode, child) => ResultBuilder.behaviorSubject(
+        subject: bloc.files,
+        builder: (context, filesSnapshot) {
+          // Both the grid and gallery use the same filtered, sorted timeline.
+          final timeline = PhotoTimeline.fromFiles(filesSnapshot.data ?? []);
 
-        final List<Widget> slivers = timeline.months.keys
-            .map((key) => _buildCategory(key, timeline.months[key]!, timeline.images, context))
-            .toList();
+          final List<Widget> slivers = timeline.months.keys
+              .map((key) => _buildCategory(key, timeline.months[key]!, timeline.images, context, previewMode))
+              .toList();
 
-        return NeonListView.custom(
-          scrollKey: 'category-${widget.uri.path}',
-          isLoading: filesSnapshot.isLoading,
-          error: filesSnapshot.error,
-          onRefresh: bloc.refresh,
-          slivers: slivers,
-        );
-      },
+          return NeonListView.custom(
+            scrollKey: 'category-${widget.uri.path}',
+            isLoading: filesSnapshot.isLoading,
+            error: filesSnapshot.error,
+            onRefresh: bloc.refresh,
+            slivers: slivers,
+          );
+        },
+      ),
     );
   }
 
@@ -146,6 +153,7 @@ class _CategoryViewState extends State<CategoryView> {
     List<webdav.WebDavFile> category,
     List<webdav.WebDavFile> sorted,
     BuildContext context,
+    PreviewMode previewMode,
   ) {
     final theme = Theme.of(context);
 
@@ -156,47 +164,7 @@ class _CategoryViewState extends State<CategoryView> {
       sliver: SliverGrid(
         key: ValueKey('${key}_grid'),
         delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final file = category[index];
-            final details = FileDetails.fromWebDav(
-              file: file,
-            );
-
-            final isSelected = selection.isSelected(details);
-
-            return InkWell(
-              key: ValueKey(details.etag),
-              onTap: selection.isNotEmpty ? () => selection.toggle(details) : () => _onTap(file, details, sorted),
-              onLongPress: () => selection.toggle(details),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  FilePreview(
-                    bloc: filesBloc,
-                    size: Size.square(width),
-                    details: details,
-                  ),
-                  Align(
-                    alignment: Alignment.bottomRight,
-                    child: FavoriteIconButton(bloc: filesBloc, details: details),
-                  ),
-                  if (selection.isNotEmpty)
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: isSelected ? theme.colorScheme.primary.withValues(alpha: 0.25) : null,
-                      ),
-                      child: Align(
-                        alignment: Alignment.topRight,
-                        child: Checkbox(
-                            value: isSelected,
-                            shape: const CircleBorder(),
-                            onChanged: (_) => selection.toggle(details)),
-                      ),
-                    ),
-                ],
-              ),
-            );
-          },
+          (context, index) => _buildPreview(context, theme, category[index], sorted, previewMode),
           childCount: category.length,
         ),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -206,6 +174,70 @@ class _CategoryViewState extends State<CategoryView> {
         ),
       ),
     );
+  }
+
+  Widget _buildPreview(
+    BuildContext context,
+    ThemeData theme,
+    webdav.WebDavFile file,
+    List<webdav.WebDavFile> sorted,
+    PreviewMode previewMode,
+  ) {
+    final details = FileDetails.fromWebDav(file: file);
+    final isSelected = selection.isSelected(details);
+
+    return InkWell(
+      key: ValueKey(details.etag),
+      onTap: selection.isNotEmpty ? () => selection.toggle(details) : () => _onTap(file, details, sorted),
+      onLongPress: () => selection.toggle(details),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          FilePreview(
+            bloc: filesBloc,
+            size: _getPreviewSize(previewMode, details),
+            details: details,
+            // Keep the blur hash filling a square while preview request dimensions change.
+            blurHashSize: Size.square(width),
+            // Request server dimensions that match the selected preview shape.
+            preserveAspectRatio: previewMode == PreviewMode.trueAspectRatio,
+          ),
+          Align(
+            alignment: Alignment.bottomRight,
+            child: FavoriteIconButton(bloc: filesBloc, details: details),
+          ),
+          if (selection.isNotEmpty)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: isSelected ? theme.colorScheme.primary.withValues(alpha: 0.25) : null,
+              ),
+              child: Align(
+                alignment: Alignment.topRight,
+                child: Checkbox(
+                  value: isSelected,
+                  shape: const CircleBorder(),
+                  onChanged: (_) => selection.toggle(details),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Size _getPreviewSize(PreviewMode previewMode, FileDetails details) {
+    if (previewMode != PreviewMode.normalized) {
+      return Size.square(width);
+    }
+
+    final imageWidth = details.photosSize?.width;
+    final imageHeight = details.photosSize?.height;
+    if (imageWidth == null || imageHeight == null || imageWidth <= 0 || imageHeight <= 0 || imageWidth == imageHeight) {
+      return Size.square(width);
+    }
+
+    // Give normalized previews a consistent 4:3 or 3:4 shape based on their orientation.
+    return imageWidth > imageHeight ? Size(width, width * 3 / 4) : Size(width * 3 / 4, width);
   }
 
   void _onSelectionChanged() {

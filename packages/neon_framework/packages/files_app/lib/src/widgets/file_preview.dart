@@ -14,6 +14,8 @@ class FilePreview extends StatelessWidget {
     required this.details,
     this.size = const Size.square(largeIconSize),
     this.color,
+    this.preserveAspectRatio = false,
+    this.blurHashSize,
     super.key,
   });
 
@@ -21,6 +23,12 @@ class FilePreview extends StatelessWidget {
   final FileDetails details;
   final Size size;
   final Color? color;
+
+  /// Whether the server should preserve the source image proportions in its preview response.
+  final bool preserveAspectRatio;
+
+  /// Optional dimensions for the blur hash, independent of [size].
+  final Size? blurHashSize;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +63,8 @@ class FilePreview extends StatelessWidget {
         file: details,
         size: size,
         account: NeonProvider.of<Account>(context),
+        preserveAspectRatio: preserveAspectRatio,
+        blurHashSize: blurHashSize,
       );
     }
 
@@ -83,6 +93,8 @@ class FilePreviewImage extends NeonApiImage {
     required FileDetails file,
     required Size size,
     required Account account,
+    bool preserveAspectRatio = true,
+    Size? blurHashSize,
   }) {
     final width = size.width.toInt();
     final height = size.height.toInt();
@@ -93,6 +105,8 @@ class FilePreviewImage extends NeonApiImage {
       width: width,
       height: height,
       account: account,
+      preserveAspectRatio: preserveAspectRatio,
+      blurHashSize: blurHashSize,
     );
   }
 
@@ -102,16 +116,22 @@ class FilePreviewImage extends NeonApiImage {
     required int width,
     required int height,
     required super.account,
+    required bool preserveAspectRatio,
+    required super.blurHashSize,
   }) : super(
           getRequest: (client) => client.core.preview.$getPreview_Request(
             file: file.uri.path,
             x: width,
             y: height,
             mimeFallback: core.PreviewGetPreviewMimeFallback.$1,
+            // Select server-side aspect handling from the Photos preview setting.
+            a: preserveAspectRatio ? core.PreviewGetPreviewA.$1 : core.PreviewGetPreviewA.$0,
           ),
           etag: file.etag,
           expires: null,
           isSvgHint: file.mimeType?.contains('svg') ?? false,
           blurHash: file.blurHash,
+          // Recreate the request state when the aspect-ratio setting changes.
+          key: ValueKey((width, height, preserveAspectRatio)),
         );
 }

@@ -61,8 +61,7 @@ import 'localizations_en.dart';
 /// be consistent with the languages listed in the PhotosLocalizations.supportedLocales
 /// property.
 abstract class PhotosLocalizations {
-  PhotosLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  PhotosLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,8 +69,7 @@ abstract class PhotosLocalizations {
     return Localizations.of<PhotosLocalizations>(context, PhotosLocalizations)!;
   }
 
-  static const LocalizationsDelegate<PhotosLocalizations> delegate =
-      _PhotosLocalizationsDelegate();
+  static const LocalizationsDelegate<PhotosLocalizations> delegate = _PhotosLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -83,8 +81,7 @@ abstract class PhotosLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
     GlobalMaterialLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
@@ -117,6 +114,21 @@ abstract class PhotosLocalizations {
   /// In en, this message translates to:
   /// **'Cache Images'**
   String get optionsCacheImages;
+
+  /// Category for photo preview display settings.
+  String get previews;
+
+  /// Label for choosing how photo previews are shaped.
+  String get optionsPreviewMode;
+
+  /// Preview mode that crops images into squares.
+  String get optionsSquaredPreviews;
+
+  /// Preview mode that uses consistent orientation-based shapes.
+  String get optionsNormalizedPreviews;
+
+  /// Preview mode that preserves each image's true aspect ratio.
+  String get optionsTrueAspectRatioPreviews;
 
   /// No description provided for @optionsMainRecursionMode.
   ///
@@ -161,19 +173,16 @@ abstract class PhotosLocalizations {
   String get recursionDialogContent;
 }
 
-class _PhotosLocalizationsDelegate
-    extends LocalizationsDelegate<PhotosLocalizations> {
+class _PhotosLocalizationsDelegate extends LocalizationsDelegate<PhotosLocalizations> {
   const _PhotosLocalizationsDelegate();
 
   @override
   Future<PhotosLocalizations> load(Locale locale) {
-    return SynchronousFuture<PhotosLocalizations>(
-        lookupPhotosLocalizations(locale));
+    return SynchronousFuture<PhotosLocalizations>(lookupPhotosLocalizations(locale));
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_PhotosLocalizationsDelegate old) => false;
@@ -186,8 +195,7 @@ PhotosLocalizations lookupPhotosLocalizations(Locale locale) {
       return PhotosLocalizationsEn();
   }
 
-  throw FlutterError(
-      'PhotosLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+  throw FlutterError('PhotosLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
       'an issue with the localizations generation tool. Please file an issue '
       'on GitHub with a reproducible sample app and the gen-l10n configuration '
       'that was used.');
