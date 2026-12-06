@@ -16,8 +16,10 @@ class PhotosMainPage extends StatefulWidget {
 }
 
 class _PhotosMainPageState extends State<PhotosMainPage> {
+  // Keep the navigation choice across the account-keyed home page being recreated.
+  static var _selectedView = PhotosSelectedView.category;
+
   late PhotosAccountOptions accountOptions;
-  var selectedView = PhotosSelectedView.category;
 
   @override
   void didChangeDependencies() {
@@ -32,10 +34,10 @@ class _PhotosMainPageState extends State<PhotosMainPage> {
     return Scaffold(
       // Keep the selected tab and displayed Photos view in sync.
       bottomNavigationBar: PhotosNavigationBar(
-        selectedApp: selectedView,
-        onSelected: (view) => setState(() => selectedView = view),
+        selectedApp: _selectedView,
+        onSelected: (view) => setState(() => _PhotosMainPageState._selectedView = view),
       ),
-      body: switch (selectedView) {
+      body: switch (_selectedView) {
         PhotosSelectedView.category => _buildCategoryView(),
         PhotosSelectedView.browse => _buildBrowseView(),
       },
