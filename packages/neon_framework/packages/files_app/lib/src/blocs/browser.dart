@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:built_collection/built_collection.dart';
 import 'package:files_app/src/blocs/files.dart';
 import 'package:files_app/src/options.dart';
+import 'package:files_app/src/utils/favorites.dart';
 import 'package:logging/logging.dart';
 import 'package:neon_framework/blocs.dart';
 import 'package:neon_framework/models.dart';
@@ -101,7 +102,7 @@ class _FilesBrowserBloc extends InteractiveBloc implements FilesBrowserBloc {
         );
 
         // Restrict the favorites report to the root; opened folders use regular directory contents.
-        if (mimeFilter.favoritesOnly && uri == webdav.PathUri.cwd()) {
+        if (isFavoritesOnlyAtRoot(favoritesOnly: mimeFilter.favoritesOnly, uri: uri)) {
           // Ask Nextcloud to find favorites recursively so other file metadata is not transferred.
           return account.client.webdav.report_Request(
             uri,

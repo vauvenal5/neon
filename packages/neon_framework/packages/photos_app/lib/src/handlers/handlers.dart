@@ -1,3 +1,4 @@
+import 'package:files_app/files_lib.dart';
 import 'package:flutter/material.dart';
 import 'package:neon_framework/models.dart';
 import 'package:neon_framework/utils.dart';
@@ -41,11 +42,7 @@ class AlbumHandler extends AppCapabilityHandler {
   @override
   Future<C> handle<C extends AppCapability>(BuildContext context, C capability) async {
     if (capability is AlbumViewerCapability) {
-      final mode = NeonProvider.of<PhotosOptions>(context).focusRecursionModeOption.value;
-      // Pass the dialog as a lazy Ask action so fixed modes do not open it.
-      final recursive = await mode.resolveAsync(
-        askAction: () => showRecursionDialog(context),
-      );
+      final recursive = await _getRecursive(capability, context);
 
       // Dismissing Ask cancels the Focus action without changing its configured mode.
       if (recursive != null && context.mounted) {
@@ -53,6 +50,20 @@ class AlbumHandler extends AppCapabilityHandler {
       }
     }
     return capability;
+  }
+
+  Future<bool?> _getRecursive(AlbumViewerCapability capability, BuildContext context) async {
+    // Querying favorites only folders recursively is a problematic because we are using different webdav calls.
+    // On the other hand, if the user only wants to see recursive favorites, this is happening by default.
+    if (isFavoritesOnlyAtRoot(favoritesOnly: capability.favoritesOnly, uri: capability.pathUri)) {
+      return false;
+    }
+
+    final mode = NeonProvider.of<PhotosOptions>(context).focusRecursionModeOption.value;
+    // Pass the dialog as a lazy Ask action so fixed modes do not open it.
+    return mode.resolveAsync(
+      askAction: () => showRecursionDialog(context),
+    );
   }
 
   MaterialPageRoute<void> _pageRoute(
@@ -64,6 +75,7 @@ class AlbumHandler extends AppCapabilityHandler {
       builder: (context) => AlbumPage(
         uri: capability.pathUri,
         recursive: recursive,
+        favoritesOnly: capability.favoritesOnly,
       ),
     );
   }

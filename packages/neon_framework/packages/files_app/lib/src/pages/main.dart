@@ -80,19 +80,25 @@ class _FilesMainPageState extends State<FilesMainPage> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             FloatingActionButton(
-              onPressed: () async =>
-                  NeonProvider.of<AppsBloc>(context).handleAppCapability(context, AlbumViewerCapability(uri)),
+              onPressed: () async => NeonProvider.of<AppsBloc>(context).handleAppCapability(
+                context,
+                // Pass the source filter so the browser bloc can apply the favorites query at root.
+                AlbumViewerCapability(uri, favoritesOnly: widget.mimeFilter.favoritesOnly),
+              ),
               tooltip: FilesLocalizations.of(context).uploadFiles,
               heroTag: 'view',
               child: Icon(AdaptiveIcons.visibility),
             ),
-            const SizedBox(height: 8),
-            FloatingActionButton(
-              onPressed: () async => showFilesCreateModal(context, uri),
-              tooltip: FilesLocalizations.of(context).uploadFiles,
-              heroTag: 'upload',
-              child: Icon(AdaptiveIcons.add),
-            ),
+            // Favorites is a viewing surface, so it does not offer the create action.
+            if (!widget.mimeFilter.favoritesOnly) ...[
+              const SizedBox(height: 8),
+              FloatingActionButton(
+                onPressed: () async => showFilesCreateModal(context, uri),
+                tooltip: FilesLocalizations.of(context).uploadFiles,
+                heroTag: 'upload',
+                child: Icon(AdaptiveIcons.add),
+              ),
+            ],
           ],
         ),
       ),

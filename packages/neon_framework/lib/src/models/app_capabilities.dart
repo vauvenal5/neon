@@ -91,8 +91,14 @@ abstract class AppCapabilityHandler {
   Future<C> handle<C extends AppCapability>(BuildContext context, C capability);
 }
 
+/// Allows an app to display an image-focused view for a directory.
 class AlbumViewerCapability extends AppCapability {
-  AlbumViewerCapability(this.pathUri);
+  /// Creates a new [AlbumViewerCapability] for the given path and optional favorite filtering.
+  AlbumViewerCapability(this.pathUri, {this.favoritesOnly = false});
 
+  /// The directory to show in Focus.
   final webdav.PathUri pathUri;
+
+  /// Whether the Focus view should keep the favorites filter from its root page.
+  final bool favoritesOnly;
 }

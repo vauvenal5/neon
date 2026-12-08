@@ -14,7 +14,8 @@ class MimeFilter {
   const MimeFilter.files() : this(activeMimeRegex: '.*', showDirectories: true);
 
   /// A [MimeFilter] which allows only MIME types starting with "image/" and hides directories.
-  const MimeFilter.images() : this(activeMimeRegex: 'image/.*', showDirectories: false);
+  const MimeFilter.images({bool favoritesOnly = false})
+      : this(activeMimeRegex: 'image/.*', showDirectories: false, favoritesOnly: favoritesOnly);
 
   /// A [MimeFilter] which allows only MIME types starting with "image/" and directories.
   const MimeFilter.gallery({bool favoritesOnly = false})

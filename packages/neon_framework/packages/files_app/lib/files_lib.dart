@@ -10,6 +10,7 @@ export 'package:files_app/src/options.dart';
 export 'package:files_app/src/pages/main.dart';
 export 'package:files_app/src/sort/files.dart';
 export 'package:files_app/src/utils/dialog.dart' show showDownloadConfirmationDialog;
+export 'package:files_app/src/utils/favorites.dart';
 export 'package:files_app/src/utils/task.dart' show FilesDownloadTask, FilesRefetchTask;
 export 'package:files_app/src/widgets/actions.dart';
 export 'package:files_app/src/widgets/favorite_icon_button.dart';
