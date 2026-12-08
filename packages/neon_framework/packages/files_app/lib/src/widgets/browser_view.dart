@@ -24,6 +24,7 @@ class FilesBrowserView extends StatefulWidget {
     required this.uri,
     required this.mode,
     required this.setPath,
+    required this.scrollKeyPrefix,
     this.hideUris = const {},
     this.mimeFilter = const MimeFilter.files(),
   }) : super(key: Key(uri.toString()));
@@ -34,6 +35,7 @@ class FilesBrowserView extends StatefulWidget {
   final void Function(webdav.PathUri uri) setPath;
   final Set<webdav.PathUri> hideUris;
   final MimeFilter mimeFilter;
+  final String scrollKeyPrefix;
 
   @override
   State<FilesBrowserView> createState() => _FilesBrowserViewState();
@@ -117,7 +119,7 @@ class _FilesBrowserViewState extends State<FilesBrowserView> {
                 tasksSnapshot.hasData ? buildUploadTasks(tasksSnapshot.requireData, sorted) : null;
 
             return NeonListView(
-              scrollKey: 'files-${widget.uri.path}',
+              scrollKey: '${widget.scrollKeyPrefix}-${widget.uri.path}',
               itemCount: sorted.length,
               itemBuilder: (context, index) {
                 final file = sorted[index];

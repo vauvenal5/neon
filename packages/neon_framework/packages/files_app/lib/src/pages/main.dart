@@ -17,9 +17,11 @@ class FilesMainPage extends StatefulWidget {
   const FilesMainPage({
     super.key,
     this.mimeFilter = const MimeFilter.files(),
+    this.scrollKeyPrefix = 'files',
   });
 
   final MimeFilter mimeFilter;
+  final String scrollKeyPrefix;
 
   @override
   State<FilesMainPage> createState() => _FilesMainPageState();
@@ -69,6 +71,7 @@ class _FilesMainPageState extends State<FilesMainPage> {
           uri: uri,
           mode: FilesBrowserMode.browser,
           mimeFilter: widget.mimeFilter,
+          scrollKeyPrefix: widget.scrollKeyPrefix,
           setPath: (uri) {
             setState(() {
               this.uri = uri;

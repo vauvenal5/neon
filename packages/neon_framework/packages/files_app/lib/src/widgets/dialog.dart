@@ -289,6 +289,7 @@ class _FilesChooseFolderDialogState extends State<FilesChooseFolderDialog> {
                 this.uri = uri;
               });
             },
+            scrollKeyPrefix: 'dialog',
             hideUris: widget.hideUris,
           ),
         ),

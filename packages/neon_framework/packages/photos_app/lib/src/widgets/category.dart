@@ -16,11 +16,13 @@ class CategoryView extends StatefulWidget {
     required this.uri,
     required this.recursive,
     this.mimeFilter = const MimeFilter.images(),
+    this.scrollKeyPrefix = 'category',
   }) : super(key: Key('${uri}_$recursive'));
 
   final webdav.PathUri uri;
   final bool recursive;
   final MimeFilter mimeFilter;
+  final String scrollKeyPrefix;
 
   @override
   State<CategoryView> createState() => _CategoryViewState();
@@ -124,7 +126,8 @@ class _CategoryViewState extends State<CategoryView> {
               .toList();
 
           return NeonListView.custom(
-            scrollKey: 'category-${widget.uri.path}',
+            // Combine the parent tab key and directory path to isolate and reset scroll position.
+            scrollKey: '${widget.scrollKeyPrefix}-${widget.uri.path}',
             isLoading: filesSnapshot.isLoading,
             error: filesSnapshot.error,
             onRefresh: bloc.refresh,

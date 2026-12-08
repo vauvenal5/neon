@@ -5,7 +5,7 @@ import 'package:photos_app/src/widgets/category.dart';
 
 /// Shows the Photos app's category timeline for the configured Photos home path.
 class PhotosCategoryPage extends StatelessWidget {
-  const PhotosCategoryPage({super.key});
+  const PhotosCategoryPage({required ValueKey<String> key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +19,11 @@ class PhotosCategoryPage extends StatelessWidget {
           // Missing Ask state falls back to non-recursive discovery without affecting the main view.
           final recursive = mode.resolve(askAction: () => accountOptions.recursion ?? false);
 
-          return CategoryView(uri: value, recursive: recursive);
+          return CategoryView(
+            uri: value,
+            recursive: recursive,
+            scrollKeyPrefix: (super.key! as ValueKey<String>).value,
+          );
         },
       ),
     );

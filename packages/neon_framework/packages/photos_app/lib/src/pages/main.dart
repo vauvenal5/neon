@@ -18,11 +18,18 @@ class PhotosMainPage extends StatefulWidget {
 class _PhotosMainPageState extends State<PhotosMainPage> {
   // Keep the navigation choice across the account-keyed home page being recreated.
   static var _selectedView = PhotosSelectedView.category;
-  // Change this token to recreate the selected page when its tab is tapped again.
-  var _tabResetVersion = 0;
+
+  // Keep reset versions separate so reselecting one tab preserves the other tabs' scroll positions.
+  final Map<PhotosSelectedView, int> _tabResetVersions = {
+    PhotosSelectedView.category: 0,
+    PhotosSelectedView.browse: 0,
+    PhotosSelectedView.favorites: 0,
+  };
 
   @override
   Widget build(BuildContext context) {
+    final tabKey = '${_selectedView.name}-${_tabResetVersions[_selectedView]}';
+
     return Scaffold(
       // Keep the selected tab and displayed Photos view in sync.
       bottomNavigationBar: PhotosNavigationBar(
@@ -32,22 +39,16 @@ class _PhotosMainPageState extends State<PhotosMainPage> {
           NeonProvider.of<NeonAppBarController>(context).selection?.clear();
           setState(() {
             if (view == _selectedView) {
-              _tabResetVersion++;
+              _tabResetVersions[view] = _tabResetVersions[view]! + 1;
             }
             _PhotosMainPageState._selectedView = view;
           });
         },
       ),
       body: switch (_selectedView) {
-        PhotosSelectedView.category => PhotosCategoryPage(
-            key: ValueKey('${PhotosSelectedView.category.name}-$_tabResetVersion'),
-          ),
-        PhotosSelectedView.browse => PhotosFilesPage(
-            key: ValueKey('${PhotosSelectedView.browse.name}-$_tabResetVersion'),
-          ),
-        PhotosSelectedView.favorites => FavoritesFilesPage(
-            key: ValueKey('${PhotosSelectedView.favorites.name}-$_tabResetVersion'),
-          ),
+        PhotosSelectedView.category => PhotosCategoryPage(key: ValueKey(tabKey)),
+        PhotosSelectedView.browse => PhotosFilesPage(key: ValueKey(tabKey)),
+        PhotosSelectedView.favorites => FavoritesFilesPage(key: ValueKey(tabKey)),
       },
     );
   }

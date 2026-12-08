@@ -4,8 +4,11 @@ import 'package:neon_framework/models.dart';
 
 /// Shows the Files browser with the Photos app's gallery-only filter.
 class PhotosFilesPage extends StatelessWidget {
-  const PhotosFilesPage({super.key});
+  const PhotosFilesPage({required ValueKey<String> key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) => const FilesMainPage(mimeFilter: MimeFilter.gallery());
+  Widget build(BuildContext context) => FilesMainPage(
+        mimeFilter: const MimeFilter.gallery(),
+        scrollKeyPrefix: (super.key! as ValueKey<String>).value,
+      );
 }
