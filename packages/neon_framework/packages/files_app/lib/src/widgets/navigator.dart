@@ -9,12 +9,16 @@ class FilesBrowserNavigator extends StatelessWidget {
     required this.uri,
     required this.bloc,
     required this.setPath,
+    this.favoritesView = false,
     super.key,
   });
 
   final webdav.PathUri uri;
   final FilesBloc bloc;
   final void Function(webdav.PathUri uri) setPath;
+
+  /// Shows the favorites marker at the root for the Photos Favorites tab.
+  final bool favoritesView;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +39,7 @@ class FilesBrowserNavigator extends StatelessWidget {
                 vertical: VisualDensity.minimumDensity,
               ),
               tooltip: FilesLocalizations.of(context).goToPath(''),
-              icon: Icon(AdaptiveIcons.house),
+              icon: Icon(favoritesView ? AdaptiveIcons.star : AdaptiveIcons.house),
               onPressed: () => setPath(webdav.PathUri.cwd()),
             );
           }

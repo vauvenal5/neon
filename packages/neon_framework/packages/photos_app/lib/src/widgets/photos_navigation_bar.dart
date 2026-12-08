@@ -7,6 +7,9 @@ enum PhotosSelectedView {
 
   /// The Photos app.
   category,
+
+  /// The favorited photos.
+  favorites,
 }
 
 /// Navigation between the Files and Photos apps.
@@ -25,22 +28,27 @@ class PhotosNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final currentIndex = switch (selectedApp) {
       PhotosSelectedView.category => 0,
-      PhotosSelectedView.browse => 1,
+      PhotosSelectedView.favorites => 1,
+      PhotosSelectedView.browse => 2,
     };
 
     return NavigationBar(
       selectedIndex: currentIndex,
       onDestinationSelected: (index) {
         if (index != currentIndex) {
-          onSelected(switch (index) {
-            0 => PhotosSelectedView.category,
-            1 => PhotosSelectedView.browse,
-            _ => throw RangeError.index(index, PhotosSelectedView.values),
-          });
+          onSelected(
+            switch (index) {
+              0 => PhotosSelectedView.category,
+              1 => PhotosSelectedView.favorites,
+              2 => PhotosSelectedView.browse,
+              _ => throw RangeError.index(index, PhotosSelectedView.values),
+            },
+          );
         }
       },
       destinations: const [
         NavigationDestination(icon: Icon(Icons.photo), label: 'Photos'),
+        NavigationDestination(icon: Icon(Icons.star), label: 'Favorites'),
         NavigationDestination(icon: Icon(Icons.folder), label: 'Browse'),
       ],
     );

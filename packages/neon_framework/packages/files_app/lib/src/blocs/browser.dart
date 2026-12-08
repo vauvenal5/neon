@@ -87,20 +87,35 @@ class _FilesBrowserBloc extends InteractiveBloc implements FilesBrowserBloc {
     await RequestManager.instance.wrap(
       account: account,
       subject: files,
-      getRequest: () => account.client.webdav.propfind_Request(
-        uri,
-        prop: const webdav.WebDavPropWithoutValues.fromBools(
+      getRequest: () {
+        const properties = webdav.WebDavPropWithoutValues.fromBools(
           davGetcontenttype: true,
           davGetetag: true,
           davGetlastmodified: true,
+          davResourcetype: true,
           ncHasPreview: true,
           ncMetadataBlurhash: true,
           ocSize: true,
           ocFavorite: true,
           ncMetadataPhotosSize: true,
-        ),
-        depth: recursive ? webdav.WebDavDepth.infinity : webdav.WebDavDepth.one,
-      ),
+        );
+
+        // Restrict the favorites report to the root; opened folders use regular directory contents.
+        if (mimeFilter.favoritesOnly && uri == webdav.PathUri.cwd()) {
+          // Ask Nextcloud to find favorites recursively so other file metadata is not transferred.
+          return account.client.webdav.report_Request(
+            uri,
+            const webdav.WebDavOcFilterRules(ocFavorite: true),
+            prop: properties,
+          );
+        }
+
+        return account.client.webdav.propfind_Request(
+          uri,
+          prop: properties,
+          depth: recursive ? webdav.WebDavDepth.infinity : webdav.WebDavDepth.one,
+        );
+      },
       converter: const webdav.WebDavResponseConverter(),
       unwrap: (response) => BuiltList<webdav.WebDavFile>.build((b) {
         for (final file in response.toWebDavFiles()) {

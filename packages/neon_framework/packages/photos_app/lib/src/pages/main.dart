@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:neon_framework/utils.dart';
 import 'package:photos_app/src/blocs/bloc.dart';
 import 'package:photos_app/src/options.dart';
+import 'package:photos_app/src/pages/favorites.dart';
 import 'package:photos_app/src/pages/files.dart';
 import 'package:photos_app/src/widgets/category.dart';
 import 'package:photos_app/src/widgets/photos_navigation_bar.dart';
@@ -39,7 +40,8 @@ class _PhotosMainPageState extends State<PhotosMainPage> {
       ),
       body: switch (_selectedView) {
         PhotosSelectedView.category => _buildCategoryView(),
-        PhotosSelectedView.browse => _buildBrowseView(),
+        PhotosSelectedView.browse => const PhotosFilesPage(key: ValueKey(PhotosSelectedView.browse)),
+        PhotosSelectedView.favorites => const FavoritesFilesPage(key: ValueKey(PhotosSelectedView.favorites)),
       },
     );
   }
@@ -57,9 +59,5 @@ class _PhotosMainPageState extends State<PhotosMainPage> {
         },
       ),
     );
-  }
-
-  Widget _buildBrowseView() {
-    return const PhotosFilesPage();
   }
 }

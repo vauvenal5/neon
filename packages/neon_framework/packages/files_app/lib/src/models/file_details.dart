@@ -7,6 +7,7 @@ import 'package:timezone/timezone.dart' as tz;
 class FileDetails {
   const FileDetails({
     required this.uri,
+    required this.isDirectory,
     required this.size,
     required this.etag,
     required this.mimeType,
@@ -19,6 +20,7 @@ class FileDetails {
   FileDetails.fromWebDav({
     required webdav.WebDavFile file,
   })  : uri = file.path,
+        isDirectory = file.isDirectory,
         size = file.size,
         etag = file.etag,
         mimeType = file.mimeType,
@@ -30,6 +32,7 @@ class FileDetails {
   FileDetails.fromUploadTask({
     required FilesUploadTask task,
   })  : uri = task.uri,
+        isDirectory = task.uri.isDirectory,
         size = task.size,
         lastModified = task.lastModified,
         etag = null,
@@ -40,7 +43,8 @@ class FileDetails {
 
   String get name => uri.name;
 
-  bool get isDirectory => uri.isDirectory;
+  // Use DAV resourcetype because REPORT hrefs do not always end with a slash.
+  final bool isDirectory;
 
   final webdav.PathUri uri;
 

@@ -144,6 +144,7 @@ class _FilesBrowserViewState extends State<FilesBrowserView> {
                     uri: widget.uri,
                     bloc: widget.filesBloc,
                     setPath: widget.setPath,
+                    favoritesView: widget.mimeFilter.favoritesOnly,
                   ),
                 ...?uploadingTaskTiles,
               ],
