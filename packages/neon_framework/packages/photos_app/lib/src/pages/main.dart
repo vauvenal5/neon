@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:neon_framework/utils.dart';
+import 'package:neon_framework/widgets.dart';
 import 'package:photos_app/src/blocs/bloc.dart';
 import 'package:photos_app/src/options.dart';
 import 'package:photos_app/src/pages/favorites.dart';
@@ -19,6 +20,8 @@ class PhotosMainPage extends StatefulWidget {
 class _PhotosMainPageState extends State<PhotosMainPage> {
   // Keep the navigation choice across the account-keyed home page being recreated.
   static var _selectedView = PhotosSelectedView.category;
+  // Change this token to recreate a files page when its selected tab is tapped again.
+  var _filesPageResetVersion = 0;
 
   late PhotosAccountOptions accountOptions;
 
@@ -36,12 +39,29 @@ class _PhotosMainPageState extends State<PhotosMainPage> {
       // Keep the selected tab and displayed Photos view in sync.
       bottomNavigationBar: PhotosNavigationBar(
         selectedApp: _selectedView,
-        onSelected: (view) => setState(() => _PhotosMainPageState._selectedView = view),
+        onSelected: (view) {
+          // Clear the shared app-bar selection before disposing the page that owns it.
+          NeonProvider.of<NeonAppBarController>(context).selection?.clear();
+          setState(() {
+            if (view == _selectedView) {
+              _filesPageResetVersion++;
+            }
+            _PhotosMainPageState._selectedView = view;
+          });
+        },
       ),
       body: switch (_selectedView) {
-        PhotosSelectedView.category => _buildCategoryView(),
-        PhotosSelectedView.browse => const PhotosFilesPage(key: ValueKey(PhotosSelectedView.browse)),
-        PhotosSelectedView.favorites => const FavoritesFilesPage(key: ValueKey(PhotosSelectedView.favorites)),
+        PhotosSelectedView.category => KeyedSubtree(
+            // Recreate CategoryView when Photos is reselected, matching the files tabs.
+            key: ValueKey('${PhotosSelectedView.category.name}-$_filesPageResetVersion'),
+            child: _buildCategoryView(),
+          ),
+        PhotosSelectedView.browse => PhotosFilesPage(
+            key: ValueKey('${PhotosSelectedView.browse.name}-$_filesPageResetVersion'),
+          ),
+        PhotosSelectedView.favorites => FavoritesFilesPage(
+            key: ValueKey('${PhotosSelectedView.favorites.name}-$_filesPageResetVersion'),
+          ),
       },
     );
   }

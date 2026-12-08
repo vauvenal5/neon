@@ -35,16 +35,14 @@ class PhotosNavigationBar extends StatelessWidget {
     return NavigationBar(
       selectedIndex: currentIndex,
       onDestinationSelected: (index) {
-        if (index != currentIndex) {
-          onSelected(
-            switch (index) {
-              0 => PhotosSelectedView.category,
-              1 => PhotosSelectedView.favorites,
-              2 => PhotosSelectedView.browse,
-              _ => throw RangeError.index(index, PhotosSelectedView.values),
-            },
-          );
-        }
+        onSelected(
+          switch (index) {
+            0 => PhotosSelectedView.category,
+            1 => PhotosSelectedView.favorites,
+            2 => PhotosSelectedView.browse,
+            _ => throw RangeError.index(index, PhotosSelectedView.values),
+          },
+        );
       },
       destinations: const [
         NavigationDestination(icon: Icon(Icons.photo), label: 'Photos'),
@@ -54,6 +52,6 @@ class PhotosNavigationBar extends StatelessWidget {
     );
   }
 
-  /// Called when a different Photos view is selected.
+  /// Called when a Photos view is selected, including when the current tab is tapped again.
   final ValueChanged<PhotosSelectedView> onSelected;
 }
