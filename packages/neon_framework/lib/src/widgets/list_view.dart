@@ -52,7 +52,7 @@ class NeonListView extends StatefulWidget {
   /// The scroll key attached to this list view.
   final String scrollKey;
 
-  /// A list of widgets that are displayed at the top of the but do not scroll with it.
+  /// Widgets displayed above the scrollable list that stay visible while it scrolls.
   final List<Widget>? topFixedChildren;
 
   /// A list of widgets that are displayed at the top of the list and scroll with it.
@@ -77,7 +77,7 @@ class _NeonListViewState extends State<NeonListView> {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator.adaptive(
+    final scrollView = RefreshIndicator.adaptive(
       key: _refreshIndicatorKey,
       onRefresh: widget.onRefresh,
       child: CustomScrollView(
@@ -85,11 +85,6 @@ class _NeonListViewState extends State<NeonListView> {
         key: PageStorageKey<String>(widget.scrollKey),
         primary: true,
         slivers: [
-          if (widget.topFixedChildren != null)
-            SliverList.builder(
-              itemCount: widget.topFixedChildren!.length,
-              itemBuilder: (context, index) => widget.topFixedChildren![index],
-            ),
           SliverToBoxAdapter(
             child: NeonLinearProgressIndicator(
               visible: widget.isLoading,
@@ -113,6 +108,18 @@ class _NeonListViewState extends State<NeonListView> {
           ..._buildPaddedSlivers(),
         ],
       ),
+    );
+
+    if (widget.topFixedChildren == null) {
+      return scrollView;
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ...widget.topFixedChildren!,
+        Expanded(child: scrollView),
+      ],
     );
   }
 

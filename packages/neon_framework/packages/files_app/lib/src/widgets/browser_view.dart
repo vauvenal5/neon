@@ -141,7 +141,7 @@ class _FilesBrowserViewState extends State<FilesBrowserView> {
               isLoading: filesSnapshot.isLoading,
               error: filesSnapshot.error,
               onRefresh: bloc.refresh,
-              topScrollingChildren: [
+              topFixedChildren: [
                 if (widget.mode != FilesBrowserMode.browser || selection!.isEmpty)
                   Row(
                     children: [
@@ -161,6 +161,8 @@ class _FilesBrowserViewState extends State<FilesBrowserView> {
                       ),
                     ],
                   ),
+              ],
+              topScrollingChildren: [
                 ...?uploadingTaskTiles,
               ],
             );
