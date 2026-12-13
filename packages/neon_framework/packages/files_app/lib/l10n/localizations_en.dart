@@ -139,6 +139,24 @@ class FilesLocalizationsEn extends FilesLocalizations {
   String get optionsFilesSortOrder => 'Sort order of files';
 
   @override
+  String get filesSortNameAscending => 'Name, A to Z';
+
+  @override
+  String get filesSortNameDescending => 'Name, Z to A';
+
+  @override
+  String get filesSortModifiedAscending => 'Last modified, oldest first';
+
+  @override
+  String get filesSortModifiedDescending => 'Last modified, newest first';
+
+  @override
+  String get filesSortSizeAscending => 'Size, smallest first';
+
+  @override
+  String get filesSortSizeDescending => 'Size, largest first';
+
+  @override
   String get optionsShowHiddenFiles => 'Show hidden files';
 
   @override

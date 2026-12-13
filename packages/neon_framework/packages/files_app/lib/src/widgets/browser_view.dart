@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:built_collection/built_collection.dart';
+import 'package:files_app/l10n/localizations.dart';
 import 'package:files_app/src/blocs/browser.dart';
 import 'package:files_app/src/blocs/files.dart';
 import 'package:files_app/src/models/file_details.dart';
@@ -142,11 +143,23 @@ class _FilesBrowserViewState extends State<FilesBrowserView> {
               onRefresh: bloc.refresh,
               topScrollingChildren: [
                 if (widget.mode != FilesBrowserMode.browser || selection!.isEmpty)
-                  FilesBrowserNavigator(
-                    uri: widget.uri,
-                    bloc: widget.filesBloc,
-                    setPath: widget.setPath,
-                    favoritesView: widget.mimeFilter.favoritesOnly,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilesBrowserNavigator(
+                          uri: widget.uri,
+                          bloc: widget.filesBloc,
+                          setPath: widget.setPath,
+                          favoritesView: widget.mimeFilter.favoritesOnly,
+                        ),
+                      ),
+                      // Keep the active sort choices available alongside the current folder path.
+                      IconButton(
+                        tooltip: FilesLocalizations.of(context).optionsFilesSortProperty,
+                        icon: const Icon(Icons.sort),
+                        onPressed: () => _showSortDialog(context),
+                      ),
+                    ],
                   ),
                 ...?uploadingTaskTiles,
               ],
@@ -165,6 +178,61 @@ class _FilesBrowserViewState extends State<FilesBrowserView> {
     if (mounted) {
       setState(() {});
     }
+  }
+
+  Future<void> _showSortDialog(BuildContext context) => showDialog<void>(
+        context: context,
+        // Use the shared dialog wrapper so the sort picker follows Neon dialog styling and sizing.
+        builder: (dialogContext) => NeonDialog(
+          automaticallyShowCancel: false,
+          title: Text(FilesLocalizations.of(dialogContext).optionsFilesSortProperty),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final property in options.filesSortPropertyOption.values.keys)
+                  for (final order in options.filesSortBoxOrderOption.values.keys)
+                    RadioListTile<(FilesSortProperty, SortBoxOrder)>.adaptive(
+                      // Treat property and order as one radio choice while persisting them separately.
+                      value: (property, order),
+                      groupValue: (
+                        options.filesSortPropertyOption.value,
+                        options.filesSortBoxOrderOption.value,
+                      ),
+                      title: Text(_sortLabel(dialogContext, property, order)),
+                      onChanged: (sort) {
+                        if (sort == null) {
+                          return;
+                        }
+                        options.filesSortPropertyOption.value = sort.$1;
+                        options.filesSortBoxOrderOption.value = sort.$2;
+                        Navigator.of(dialogContext).pop();
+                      },
+                    ),
+              ],
+            ),
+          ),
+          actions: [
+            // Provide an explicit dismissal action on every platform.
+            NeonDialogAction(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(NeonLocalizations.of(dialogContext).actionCancel),
+            ),
+          ],
+        ),
+      );
+
+  String _sortLabel(BuildContext context, FilesSortProperty property, SortBoxOrder order) {
+    final localizations = FilesLocalizations.of(context);
+    return switch ((property, order)) {
+      (FilesSortProperty.name, SortBoxOrder.ascending) => localizations.filesSortNameAscending,
+      (FilesSortProperty.name, SortBoxOrder.descending) => localizations.filesSortNameDescending,
+      (FilesSortProperty.modifiedDate, SortBoxOrder.ascending) => localizations.filesSortModifiedAscending,
+      (FilesSortProperty.modifiedDate, SortBoxOrder.descending) => localizations.filesSortModifiedDescending,
+      (FilesSortProperty.size, SortBoxOrder.ascending) => localizations.filesSortSizeAscending,
+      (FilesSortProperty.size, SortBoxOrder.descending) => localizations.filesSortSizeDescending,
+      (FilesSortProperty.isFolder, _) => throw StateError('Folder grouping is not a user-selectable sort property.'),
+    };
   }
 
   Future<bool> handleFileInNeon(List<webdav.WebDavFile> sorted, webdav.WebDavFile file) async {

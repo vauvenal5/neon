@@ -187,7 +187,10 @@ abstract class FilesLocalizations {
   /// **'Permanently delete?'**
   String get actionDeleteTitle;
 
-  /// Confirmation text for deleting selected files and folders.
+  /// No description provided for @bulkDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete these {count} items?'**
   String bulkDeleteConfirm(int count);
 
   /// No description provided for @filesChooseCreate.
@@ -327,6 +330,42 @@ abstract class FilesLocalizations {
   /// In en, this message translates to:
   /// **'Sort order of files'**
   String get optionsFilesSortOrder;
+
+  /// No description provided for @filesSortNameAscending.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, A to Z'**
+  String get filesSortNameAscending;
+
+  /// No description provided for @filesSortNameDescending.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, Z to A'**
+  String get filesSortNameDescending;
+
+  /// No description provided for @filesSortModifiedAscending.
+  ///
+  /// In en, this message translates to:
+  /// **'Last modified, oldest first'**
+  String get filesSortModifiedAscending;
+
+  /// No description provided for @filesSortModifiedDescending.
+  ///
+  /// In en, this message translates to:
+  /// **'Last modified, newest first'**
+  String get filesSortModifiedDescending;
+
+  /// No description provided for @filesSortSizeAscending.
+  ///
+  /// In en, this message translates to:
+  /// **'Size, smallest first'**
+  String get filesSortSizeAscending;
+
+  /// No description provided for @filesSortSizeDescending.
+  ///
+  /// In en, this message translates to:
+  /// **'Size, largest first'**
+  String get filesSortSizeDescending;
 
   /// No description provided for @optionsShowHiddenFiles.
   ///
