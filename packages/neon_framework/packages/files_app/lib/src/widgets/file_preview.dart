@@ -62,6 +62,7 @@ class FilePreview extends StatelessWidget {
       child = FilePreviewImage(
         file: details,
         size: size,
+        pixelRatio: MediaQuery.of(context).devicePixelRatio,
         account: NeonProvider.of<Account>(context),
         preserveAspectRatio: preserveAspectRatio,
         blurHashSize: blurHashSize,
@@ -92,12 +93,14 @@ class FilePreviewImage extends NeonApiImage {
   factory FilePreviewImage({
     required FileDetails file,
     required Size size,
+    required double pixelRatio,
     required Account account,
     bool preserveAspectRatio = true,
     Size? blurHashSize,
   }) {
-    final width = size.width.toInt();
-    final height = size.height.toInt();
+    // Request enough source pixels for the device while keeping the widget's logical size unchanged.
+    final width = (size.width * pixelRatio).toInt();
+    final height = (size.height * pixelRatio).toInt();
 
     return FilePreviewImage._(
       file: file,
